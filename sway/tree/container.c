@@ -322,7 +322,10 @@ void container_update(struct sway_container *con) {
 		bool focused = con->current.focused ||
 			container_is_current_parent_focused(con);
 		float target = focused ? 0.0f : con->dim;
-		if (target != con->dim_animation_state.to) {
+		// A closing container loses focus, but must not start a fade: its
+		// close animation can free it while the fade is still queued after
+		// it in the animation timer.
+		if (target != con->dim_animation_state.to && !con->node.destroying) {
 			// Start from wherever a running fade currently is
 			con->dim_animation_state.from = get_animated_value(
 				con->dim_animation_state.from, con->dim_animation_state.to,
